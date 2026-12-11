@@ -234,15 +234,15 @@ class Seo(unittest.TestCase):
     def test_blog_is_only_linked_in_the_footer(self):
         os.environ["BLOG_URL"] = "https://blog.example.org/"
         page = b.render_index([], datetime.now(timezone.utc), sample=False)
-        self.assertEqual(page.count("Martin's Blog</a>"), 1)
-        self.assertGreater(page.index("Martin's Blog</a>"), page.index('<footer'))
+        self.assertEqual(page.count("Gebaut von Martin Lellep</a>"), 1)
+        self.assertGreater(page.index("Gebaut von Martin Lellep</a>"), page.index('<footer'))
         self.assertIn("utm_source=lohntsichdas&amp;utm_medium=referral", page)  # HTML-escaped
         self.assertIn("utm_content=footer", page)
 
     def test_page_has_optional_links_only_when_configured(self):
         now = datetime.now(timezone.utc)
         page = b.render_index([], now, sample=False)
-        for absent in ("Martin's Blog", "Projekt Video", "Kaffee spendieren", 'class="nav-actions"'):
+        for absent in ("Gebaut von Martin Lellep", "Projekt Video", "Kaffee spendieren", 'class="nav-actions"'):
             self.assertNotIn(absent, page)
         os.environ["ABOUT_VIDEO_URL"] = "https://youtu.be/abc"
         os.environ["KOFI_URL"] = "https://ko-fi.com/someone"
