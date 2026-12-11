@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Lohnt sich das? salary entries, data version 1",
-  "description": "Response of /api/v1/data.json. Source of truth for the API: the build, the CSV columns, the field table on the website and docs/api.md all derive from or are checked against this file.",
+  "description": "Response of /api/v1/data.json. Source of truth for the API: the build, the agent prompt on the website and docs/api.md all derive from or are checked against this file.",
   "type": "object",
   "required": ["schema_version", "generated_at", "count", "entries"],
   "additionalProperties": false,
@@ -38,15 +38,14 @@
         "gross_monthly_income_eur",
         "net_monthly_income_eur",
         "gross_income_proof_url",
-        "net_income_proof_url",
-        "approved_at"
+        "net_income_proof_url"
       ],
       "additionalProperties": false,
       "properties": {
         "id": {
           "type": "string",
           "pattern": "^[0-9a-f]{12}$",
-          "description": "Stable 12-character identifier derived from the submission."
+          "description": "12-character identifier derived from video_url, profession, gross and net income; it changes if one of them is corrected."
         },
         "video_url": {
           "type": "string",
@@ -88,11 +87,6 @@
           "format": "uri",
           "pattern": "^https://",
           "description": "https link to evidence for the net income; null if none given."
-        },
-        "approved_at": {
-          "type": "string",
-          "format": "date",
-          "description": "Date (YYYY-MM-DD) the entry was manually approved for publication."
         }
       }
     }

@@ -1,6 +1,6 @@
 # Lohnt sich das? – Tabelle
 
-A public, community-sourced salary table (profession, gross and net monthly income) with an open static JSON/CSV API. Inspired by the "Lohnt sich das?" video format.
+A public, community-sourced salary table (profession, gross and net monthly income) with an open static JSON API. Inspired by the "Lohnt sich das?" video format.
 
 ```
 Google Form ──▶ Google Sheet ──▶ (manual: fill `approved`) ──▶ GitHub Actions ──▶ GitHub Pages
@@ -44,10 +44,10 @@ Google Forms names its first column `Timestamp`/`Zeitstempel`; rename the header
    - secret `SHEET_CSV_URL` (required)
    - variables (all optional; each hides its feature when unset):
      - `FORM_URL`: submit button
-     - `FEEDBACK_FORM_URL`: link to a free-text feedback form (section + footer)
-     - `KOFI_URL`: Ko-fi support link (section + footer)
-     - `BLOG_URL`: "Martin's Blog" link in header, hero and footer (with UTM tags)
-     - `ABOUT_VIDEO_URL`: YouTube link shown as "▶ Wie es dazu kam" under the submit button
+     - `FEEDBACK_FORM_URL`: link to a free-text feedback form (top bar and footer)
+     - `KOFI_URL`: Ko-fi support link ("Kaffee spendieren" in top bar and footer)
+     - `BLOG_URL`: "Martin's Blog" link in the footer (with UTM tags)
+     - `ABOUT_VIDEO_URL`: YouTube link shown as "Projekt Video" in the top bar
      - `GOATCOUNTER_URL`: visitor counter, e.g. `https://<name>.goatcounter.com/count`
      - `SITE_URL`: absolute site URL for the sitemap and Open Graph tags; defaults to the domain in `CNAME`
 3. **Pages**: Settings → Pages → Source: *GitHub Actions*.
@@ -55,7 +55,7 @@ Google Forms names its first column `Timestamp`/`Zeitstempel`; rename the header
 
 ## API
 
-Data version 1. Defined in [schema/schema.json](schema/schema.json), documented in [docs/api.md](docs/api.md). Endpoints: `/api/v1/data.json`, `/api/v1/data.csv`, `/api/v1/schema.json`.
+Data version 1. Defined in [schema/schema.json](schema/schema.json), documented in [docs/api.md](docs/api.md). Endpoints: `/api/v1/data.json`, `/api/v1/schema.json`.
 
 ## Layout
 

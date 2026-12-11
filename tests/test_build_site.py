@@ -1,5 +1,3 @@
-import csv
-import io
 import json
 import os
 import re
@@ -40,14 +38,19 @@ class ApprovalGate(unittest.TestCase):
             self.assertEqual(entries, [], bad)
             self.assertEqual(stats["invalid"], 1, bad)
 
+    def test_id_ignores_the_submission_time_and_merges_repeat_submissions(self):
+        rows = [line(submitted="01.01.2026 10:00:00"), line(submitted="05.03.2026 18:30:12")]
+        entries, stats = b.load_entries(sheet(*rows), TODAY)
+        self.assertEqual((len(entries), stats["duplicate"]), (1, 1))
+
     def test_approved_row_is_published(self):
         entries, _ = b.load_entries(sheet(line("Elektriker", "3000", "2100")), TODAY)
         self.assertEqual([e.profession for e in entries], ["Elektriker"])
-        self.assertEqual(entries[0].approved_at, date(2026, 2, 1))
+        self.assertEqual(len(entries), 1)
 
     def test_german_date_format_is_accepted(self):
         entries, _ = b.load_entries(sheet(line("Elektriker", "3000", "2100", approved="01.02.2026")), TODAY)
-        self.assertEqual(entries[0].approved_at, date(2026, 2, 1))
+        self.assertEqual(len(entries), 1)
 
 
 class Validation(unittest.TestCase):
@@ -142,7 +145,6 @@ class Validation(unittest.TestCase):
         text = HEADER + ",email\n" + line("Koch") + ",secret@example.com\n"
         entries, _ = b.load_entries(text, TODAY)
         self.assertNotIn("secret@example.com", json.dumps(b.build_payload(entries, datetime.now(timezone.utc))))
-        self.assertNotIn("secret@example.com", b.build_csv(entries))
 
 
 class DotEnv(unittest.TestCase):
@@ -203,21 +205,20 @@ class Seo(unittest.TestCase):
         self.assertEqual(b._about_video_url(""), "")
         url = b._about_video_url("youtu.be/abc")
         self.assertEqual(url, "https://youtu.be/abc")
-        self.assertIn("Wie es dazu kam", b._hero_links(url, "", "", ""))
-        self.assertEqual(b._hero_links("", "", "", ""), "")
+        self.assertIn("Projekt Video", b._header_actions(url, "", ""))
+        self.assertEqual(b._header_actions("", "", ""), "")
         for bad in ("https://evil.example/x", "javascript:alert(1)", "http://youtu.be/a"):
             self.assertEqual(b._about_video_url(bad), "", bad)
 
     def test_feedback_and_kofi_links(self):
         now = datetime.now(timezone.utc)
         page = b.render_index([], now, sample=False)
-        self.assertNotIn('id="feedback"', page)
         os.environ["FEEDBACK_FORM_URL"] = "https://forms.gle/feedback"
         os.environ["KOFI_URL"] = "https://ko-fi.com/someone"
         page = b.render_index([], now, sample=False)
-        self.assertIn('id="feedback"', page)
-        self.assertEqual(page.count('href="https://forms.gle/feedback"'), 3)  # hero + section + footer
-        self.assertEqual(page.count('href="https://ko-fi.com/someone"'), 3)
+        self.assertNotIn('id="feedback"', page)  # only top bar and footer
+        self.assertEqual(page.count('href="https://forms.gle/feedback"'), 2)  # top bar + footer
+        self.assertEqual(page.count('href="https://ko-fi.com/someone"'), 2)
         os.environ["KOFI_URL"] = "javascript:alert(1)"
         self.assertNotIn("javascript:", b.render_index([], now, sample=False))
 
@@ -230,27 +231,30 @@ class Seo(unittest.TestCase):
         custom = "https://x.org/p?utm_source=mine"
         self.assertEqual(b.with_utm(custom, "header"), custom)
 
-    def test_blog_links_carry_utm_per_placement(self):
+    def test_blog_is_only_linked_in_the_footer(self):
         os.environ["BLOG_URL"] = "https://blog.example.org/"
         page = b.render_index([], datetime.now(timezone.utc), sample=False)
-        self.assertIn("utm_content=header", page)
-        self.assertIn("utm_content=footer", page)
+        self.assertEqual(page.count("Martin's Blog</a>"), 1)
+        self.assertGreater(page.index("Martin's Blog</a>"), page.index('<footer'))
         self.assertIn("utm_source=lohntsichdas&amp;utm_medium=referral", page)  # HTML-escaped
+        self.assertIn("utm_content=footer", page)
 
     def test_page_has_optional_links_only_when_configured(self):
         now = datetime.now(timezone.utc)
         page = b.render_index([], now, sample=False)
-        self.assertNotIn("Martin's Blog", page)
-        self.assertNotIn("Wie es dazu kam", page)
-        os.environ["BLOG_URL"] = "https://blog.example.org/"
+        for absent in ("Martin's Blog", "Projekt Video", "Kaffee spendieren", 'class="nav-actions"'):
+            self.assertNotIn(absent, page)
         os.environ["ABOUT_VIDEO_URL"] = "https://youtu.be/abc"
+        os.environ["KOFI_URL"] = "https://ko-fi.com/someone"
         page = b.render_index([], now, sample=False)
-        self.assertIn('href="https://blog.example.org/?utm_', page)
-        self.assertIn("Wie es dazu kam", page)
-        self.assertNotIn('id="hintergrund"', page)  # video is only linked from the hero
-        self.assertEqual(page.count("Martin's Blog ↗"), 3)  # header + hero + footer
-        self.assertIn('class="hero-links"', page)
-        self.assertIn("utm_content=hero", page)
+        header = page[:page.index("</header>")]
+        self.assertIn("Projekt Video", header)
+        self.assertIn("Kaffee spendieren", header)
+
+    def test_page_does_not_show_the_number_of_entries(self):
+        entries_page = b.render_index([], datetime.now(timezone.utc), sample=False)
+        self.assertNotRegex(entries_page, r"\d+ (Einträge|Gehälter)")
+        self.assertNotIn("${rows.length}", (ROOT / "src" / "static" / "app.js").read_text())
 
     def test_build_writes_robots_sitemap_and_og_image(self):
         os.environ["SITE_URL"] = "https://example.org"
@@ -281,6 +285,38 @@ class Charts(unittest.TestCase):
             self.assertIn(needle, page)
 
 
+class PageCopy(unittest.TestCase):
+    def test_headline_subline_and_disclaimer(self):
+        page = b.render_index([], datetime.now(timezone.utc), sample=False)
+        self.assertIn('href="https://www.youtube.com/@Lohntsichdas" target="_blank" rel="noopener">Lohnt Sich Das</a><br>als Tabelle</h1>', page)
+        self.assertIn('aus <a href="https://www.youtube.com/@Lohntsichdas" target="_blank" rel="noopener">BR\'s Lohnt Sich Das</a> Videos', page)
+        self.assertIn("als übersichtliche Tabelle mit Auswertungen, für dich und auch deinen KI-Agenten</p>", page)
+        self.assertIn("nicht mit dem Bayerischen Rundfunk verbunden", page)
+
+    def test_prompt_opens_in_a_dialog_instead_of_a_page_section(self):
+        page = b.render_index([], datetime.now(timezone.utc), sample=False)
+        self.assertEqual(page.count("data-open-prompt"), 1)
+        dialog = page[page.index('<dialog id="prompt-dialog"'):page.index("</dialog>")]
+        self.assertIn('<pre id="agent-prompt"', dialog)
+        self.assertIn("data-copy-prompt", dialog)
+        self.assertNotRegex(page, r"(?<!KI-)Agent(en)?\b")
+
+    def test_method_is_a_footer_popup_with_five_points(self):
+        page = b.render_index([], datetime.now(timezone.utc), sample=False)
+        self.assertNotIn('id="methode"', page)
+        self.assertIn("data-open-method", page[page.index("<footer"):page.index("</footer>")])
+        start = page.index('<dialog id="method-dialog"')
+        dialog = page[start:page.index("</dialog>", start)]
+        self.assertEqual(dialog.count("<li>"), 5)
+
+    def test_agent_prompt_has_endpoints_and_every_field(self):
+        text = b.agent_prompt("https://example.org")
+        for name in ("data.json", "schema.json"):
+            self.assertIn(f"https://example.org/api/v{b.SCHEMA_VERSION}/{name}", text)
+        for name in b.FIELD_NAMES:
+            self.assertIn(f"- {name}: ", text)
+
+
 class Ci(unittest.TestCase):
     def test_workflow_forwards_every_env_var_the_build_reads(self):
         workflow = (ROOT / ".github" / "workflows" / "pages.yml").read_text()
@@ -303,17 +339,13 @@ class Output(unittest.TestCase):
         self.assertNotIn("<script>", rows)
         self.assertIn("&lt;script&gt;", rows)
 
-    def test_csv_formula_injection_is_neutralised(self):
-        entries, _ = b.load_entries(sheet(line("=HYPERLINK(1)")), TODAY)
-        rows = list(csv.reader(io.StringIO(b.build_csv(entries))))
-        self.assertEqual(rows[1][b.FIELD_NAMES.index("profession")], "'=HYPERLINK(1)")
-
     def test_full_build_from_sample(self):
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp) / "dist"
             b.build(str(ROOT / "data" / "sample.csv"), out, sample=True)
             data = json.loads((out / "api/v1/data.json").read_text())
             self.assertEqual(data["count"], len(data["entries"]))
+            self.assertEqual(sorted(p.name for p in (out / "api/v1").iterdir()), ["data.json", "schema.json"])
             self.assertEqual(data["count"], 4)  # 6 rows: 1 unapproved, 1 invalid
             for entry in data["entries"]:
                 self.assertEqual(sorted(entry), sorted(b.FIELD_NAMES))
@@ -323,11 +355,31 @@ class Output(unittest.TestCase):
             self.assertTrue((out / "index.html").exists())
             self.assertNotIn("Noch nicht geprüft", (out / "index.html").read_text())
 
+    def test_approval_date_never_reaches_the_output(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            source = Path(tmp) / "sheet.csv"
+            source.write_text(sheet(line(approved="2019-07-13")))
+            out = Path(tmp) / "dist"
+            b.build(str(source), out, sample=False)
+            self.assertEqual(json.loads((out / "api/v1/data.json").read_text())["count"], 1)
+            self.assertTrue((out / "sitemap.xml").exists())  # the sitemap is checked below too
+            for path in out.rglob("*"):
+                if path.is_file() and path.suffix != ".png":
+                    text = path.read_text()
+                    for leak in ("2019-07-13", "13.07.2019", "approved_at"):
+                        self.assertNotIn(leak, text, path.name)
+
+    def test_table_starts_with_the_highest_net_income(self):
+        entries, _ = b.load_entries(sheet(
+            line("Mittel", "4000", "2500"), line("Ohne", "9000", ""), line("Hoch", "5000", "3500")), TODAY)
+        table = b.render_rows(entries)
+        self.assertEqual(re.findall(r'data-profession="([^"]+)"', table), ["hoch", "mittel", "ohne"])
+
     def test_schema_describes_the_v1_data_format(self):
         self.assertEqual(b.SCHEMA_VERSION, "1")
         self.assertEqual(b.FIELD_NAMES, [
             "id", "video_url", "video_date", "profession", "gross_monthly_income_eur",
-            "net_monthly_income_eur", "gross_income_proof_url", "net_income_proof_url", "approved_at"])
+            "net_monthly_income_eur", "gross_income_proof_url", "net_income_proof_url"])
         entry = b.SCHEMA["$defs"]["entry"]
         self.assertEqual(sorted(entry["required"]), sorted(b.FIELD_NAMES))
         self.assertFalse(entry["additionalProperties"])
