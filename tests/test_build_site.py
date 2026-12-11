@@ -369,6 +369,13 @@ class Output(unittest.TestCase):
                     for leak in ("2019-07-13", "13.07.2019", "approved_at"):
                         self.assertNotIn(leak, text, path.name)
 
+    def test_play_symbol_links_to_the_video_and_there_is_no_video_column(self):
+        entries, _ = b.load_entries(sheet(line('Koch "A"', video="https://youtu.be/abc")), TODAY)
+        table = b.render_rows(entries)
+        self.assertIn('<td class="beruf">Koch &quot;A&quot;&nbsp;<a class="play" aria-label="Video ansehen: Koch &quot;A&quot;"', table)
+        self.assertEqual(table.count("https://youtu.be/abc"), 1)
+        self.assertEqual(table.count("<td"), 4)
+
     def test_table_starts_with_the_highest_net_income(self):
         entries, _ = b.load_entries(sheet(
             line("Mittel", "4000", "2500"), line("Ohne", "9000", ""), line("Hoch", "5000", "3500")), TODAY)

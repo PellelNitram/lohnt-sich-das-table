@@ -444,6 +444,13 @@ def _link(url: str, label: str) -> str:
     return f'<a href="{html.escape(url, quote=True)}" rel="noopener nofollow ugc" target="_blank">{label}</a>'
 
 
+def _play_link(url: str, profession: str) -> str:
+    """Small play symbol behind a job title. Drawn as SVG: the ▶ character turns into an emoji on some phones."""
+    icon = '<svg viewBox="0 0 20 14" width="20" height="14" aria-hidden="true"><rect width="20" height="14" rx="3"/><path d="M8 4l5 3-5 3z"/></svg>'
+    label = html.escape(f"Video ansehen: {profession}", quote=True)
+    return _link(url, icon).replace("<a ", f'<a class="play" aria-label="{label}" title="Video ansehen" ', 1)
+
+
 def _income_cell(value: float | int | None, proof_url: str | None) -> str:
     proof = f' <small>{_link(proof_url, "Beleg")}</small>' if proof_url else ""
     return f'<td class="num">{fmt_eur(value)}{proof}</td>'
@@ -451,7 +458,7 @@ def _income_cell(value: float | int | None, proof_url: str | None) -> str:
 
 def render_rows(entries: list[Entry]) -> str:
     if not entries:
-        return '<tr class="empty"><td colspan="5">Noch keine geprüften Einträge.</td></tr>'
+        return '<tr class="empty"><td colspan="4">Noch keine geprüften Einträge.</td></tr>'
     esc = html.escape
     rows = []
     # The table starts with the highest net income (entries without one last); the API keeps
@@ -462,11 +469,10 @@ def render_rows(entries: list[Entry]) -> str:
             f' data-gross="{e.gross_monthly_income_eur or ""}"'
             f' data-net="{e.net_monthly_income_eur or ""}"'
             f' data-date="{e.video_date.isoformat()}">'
-            f'<td class="beruf">{esc(e.profession).replace("/", "/<wbr>")}'
-            f"<small class=\"row-meta\">{_link(e.video_url, 'Video')} vom {fmt_date(e.video_date)}</small></td>"
+            f'<td class="beruf">{esc(e.profession).replace("/", "/<wbr>")}&nbsp;{_play_link(e.video_url, e.profession)}'
+            f'<small class="row-meta">Video vom {fmt_date(e.video_date)}</small></td>'
             f"{_income_cell(e.gross_monthly_income_eur, e.gross_income_proof_url)}"
             f"{_income_cell(e.net_monthly_income_eur, e.net_income_proof_url)}"
-            f'<td class="col-video">{_link(e.video_url, "Video")}</td>'
             f'<td class="num col-date">{fmt_date(e.video_date)}</td></tr>'
         )
     return "\n".join(rows)
