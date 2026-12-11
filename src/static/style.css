@@ -2,7 +2,9 @@
   --ink: #111111;
   --muted: #555555;
   --line: #d4d4d4;
-  --yellow: #ffd400;
+  --yellow: #fee502;
+  --blue: #0c9ed7; /* too light for small text on white: use for shapes only */
+  --gradient: linear-gradient(90deg, var(--yellow), var(--blue));
   --mono: ui-monospace, "SF Mono", Consolas, monospace;
 }
 * { box-sizing: border-box; }
@@ -25,10 +27,11 @@ header.site { border-bottom: 1px solid #333; }
 
 .hero { padding: 44px 0 32px; }
 h1 { font-size: 46px; line-height: 1.1; margin: 0 0 14px; letter-spacing: -0.02em; }
-h1 a { text-decoration-color: var(--yellow); text-decoration-thickness: 4px; text-underline-offset: 6px; }
+h1 a { text-decoration: none; background: var(--gradient) left bottom / 100% 5px no-repeat; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.hero { border-bottom: 6px solid; border-image: var(--gradient) 1; }
 .sub { font-size: 18px; max-width: 600px; margin: 0 0 22px; }
 .actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 0; }
-.btn { display: inline-block; padding: 10px 18px; border: 2px solid var(--yellow); background: var(--yellow); color: var(--ink); font-size: 15px; font-weight: 700; text-decoration: none; }
+.btn { display: inline-block; padding: 10px 18px; border: 2px solid transparent; background: var(--gradient) border-box; color: var(--ink); font-size: 15px; font-weight: 700; text-decoration: none; }
 .btn-outline { background: transparent; border-color: #fff; color: #fff; }
 button.btn { font-family: inherit; cursor: pointer; line-height: 1.5; }
 .btn:hover { text-decoration: underline; }
@@ -38,7 +41,7 @@ h3, .section-sub { font-size: 17px; margin: 24px 0 8px; }
 
 .controls { margin: 0 0 8px; }
 .controls input[type=search] { width: 100%; max-width: 360px; padding: 9px 12px; border: 1px solid var(--ink); border-radius: 0; font: inherit; }
-.controls input:focus-visible, button:focus-visible, a:focus-visible { outline: 3px solid var(--yellow); outline-offset: 1px; }
+.controls input:focus-visible, button:focus-visible, a:focus-visible { outline: 3px solid var(--blue); outline-offset: 1px; }
 
 .table-card { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; }
@@ -73,7 +76,7 @@ dialog p { margin: 0 0 12px; font-size: 14px; }
 pre#agent-prompt { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 50vh; overflow: auto; margin: 0 0 14px; border: 1px solid var(--line); padding: 12px; font-family: var(--mono); font-size: 12.5px; }
 .dialog-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0 !important; }
 
-/* Charts: ink marks, yellow only for the hovered one */
+/* Charts: blue marks; the hovered one turns ink (bars) or yellow (dots) */
 .viz-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
 .viz-card { margin: 0 0 16px; min-width: 0; }
 .viz-card figcaption { font-weight: 700; font-size: 14px; margin-bottom: 6px; }
@@ -84,9 +87,9 @@ svg.viz { display: block; max-width: 100%; height: auto; font-family: inherit; }
 .viz-axis { stroke: var(--ink); }
 .viz-ref { stroke: #c4c4c4; }
 .viz-ref-label, .viz-tick, .viz-axis-title { fill: var(--muted); font-size: 11px; }
-.viz-mark { fill: var(--ink); }
-.viz-mark.is-active { fill: var(--yellow); stroke: var(--ink); }
-.viz-dot { fill: var(--ink); stroke: #fff; stroke-width: 2; }
+.viz-mark { fill: var(--blue); }
+.viz-mark.is-active { fill: var(--ink); }
+.viz-dot { fill: var(--blue); stroke: #fff; stroke-width: 2; }
 .viz-dot.is-active { fill: var(--yellow); stroke: var(--ink); }
 .viz-hit { fill: transparent; cursor: pointer; outline: none; }
 .viz-hit:focus-visible { stroke: var(--ink); }
