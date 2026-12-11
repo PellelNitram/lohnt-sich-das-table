@@ -309,6 +309,20 @@ class PageCopy(unittest.TestCase):
         dialog = page[start:page.index("</dialog>", start)]
         self.assertEqual(dialog.count("<li>"), 5)
 
+    def test_every_link_leaving_the_page_opens_a_new_tab(self):
+        env = dict(os.environ)
+        try:
+            for name in ("FORM_URL", "FEEDBACK_FORM_URL", "KOFI_URL", "BLOG_URL", "ABOUT_VIDEO_URL"):
+                os.environ[name] = "https://example.org/x"
+            entries, _ = b.load_entries(sheet(line(gproof="https://example.org/p")), TODAY)
+            page = b.render_index(entries, datetime.now(timezone.utc), sample=False)
+        finally:
+            os.environ.clear()
+            os.environ.update(env)
+        links = re.findall(r"<a [^>]*>", page)
+        same_tab = [a for a in links if 'target="_blank"' not in a]
+        self.assertEqual([a for a in same_tab if not re.search(r'href="(/|#[a-z]*)"', a)], [])
+
     def test_agent_prompt_has_endpoints_and_every_field(self):
         text = b.agent_prompt("https://example.org")
         for name in ("data.json", "schema.json"):

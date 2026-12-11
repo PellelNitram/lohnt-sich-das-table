@@ -436,7 +436,7 @@ def _footer_links(feedback_url: str, kofi_url: str, blog_url: str) -> str:
     if kofi_url:
         links.append(f'<a href="{esc(kofi_url, quote=True)}" target="_blank" rel="noopener">Kaffee spendieren</a>')
     if blog_url:
-        links.append(f'<a href="{esc(with_utm(blog_url, "footer"), quote=True)}">{BLOG_LABEL}</a>')
+        links.append(f'<a href="{esc(with_utm(blog_url, "footer"), quote=True)}" target="_blank" rel="noopener">{BLOG_LABEL}</a>')
     return "".join(f" · {link}" for link in links)
 
 
