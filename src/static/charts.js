@@ -102,12 +102,12 @@
     return Math.max(100, niceStep(span / 8));
   }
 
-  function renderHistogram(container, values, binSetting) {
+  function renderHistogram(container, values) {
     if (values.length < 2) {
       emptyState(container, "Noch zu wenige Einträge für eine Verteilung.");
       return;
     }
-    const binW = binSetting === "auto" ? autoBinWidth(values) : Number(binSetting);
+    const binW = autoBinWidth(values);
     const lo = Math.floor(Math.min(...values) / binW) * binW;
     const hi = (Math.floor(Math.max(...values) / binW) + 1) * binW;
     const nBins = Math.round((hi - lo) / binW);
@@ -234,24 +234,12 @@
   const histGross = document.getElementById("hist-gross");
   const histNet = document.getElementById("hist-net");
   const scatter = document.getElementById("scatter");
-  const binChips = document.getElementById("bin-chips");
-  let bin = "auto";
 
   function renderAll() {
     hideTip();
-    if (histGross) renderHistogram(histGross, gross, bin);
-    if (histNet) renderHistogram(histNet, net, bin);
+    if (histGross) renderHistogram(histGross, gross);
+    if (histNet) renderHistogram(histNet, net);
     if (scatter) renderScatter(scatter, pairs);
-  }
-
-  if (binChips) {
-    binChips.addEventListener("click", e => {
-      const chip = e.target.closest("button[data-bin]");
-      if (!chip) return;
-      bin = chip.dataset.bin;
-      binChips.querySelectorAll("button[data-bin]").forEach(b => b.setAttribute("aria-pressed", String(b === chip)));
-      renderAll();
-    });
   }
 
   let lastWidth = 0;
