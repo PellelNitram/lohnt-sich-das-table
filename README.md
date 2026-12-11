@@ -46,7 +46,7 @@ Google Forms names its first column `Timestamp`/`Zeitstempel`; rename the header
      - `FORM_URL`: submit button
      - `FEEDBACK_FORM_URL`: link to a free-text feedback form (top bar and footer)
      - `KOFI_URL`: Ko-fi support link ("Kaffee spendieren" in top bar and footer)
-     - `BLOG_URL`: "Martin's Blog" link in the footer (with UTM tags)
+     - `BLOG_URL`: "Gebaut von Martin Lellep" link in the footer (set to the site root, e.g. `https://lellep.xyz/`) (with UTM tags)
      - `ABOUT_VIDEO_URL`: YouTube link shown as "Projekt Video" in the top bar
      - `GOATCOUNTER_URL`: visitor counter, e.g. `https://<name>.goatcounter.com/count`
      - `SITE_URL`: absolute site URL for the sitemap and Open Graph tags; defaults to the domain in `CNAME`

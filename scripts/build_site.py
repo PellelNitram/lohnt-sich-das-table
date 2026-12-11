@@ -355,7 +355,7 @@ ENV_VARS = (
     "GOATCOUNTER_URL",
 )
 
-BLOG_LABEL = "Martin's Blog"  # static text, used in the footer
+BLOG_LABEL = "Gebaut von Martin Lellep"  # static text, used in the footer
 
 UTM_SOURCE = "lohntsichdas"
 UTM_MEDIUM = "referral"
