@@ -28,14 +28,14 @@ To build from the real sheet locally, put `SHEET_CSV_URL=...` (and optionally `F
 
 ## Sheet format
 
-First row must contain these headers (extra columns are ignored):
+The first row must contain these headers. They are the question titles of the Google Form, plus the timestamp column Forms adds and the manually added `approved` column (extra columns are ignored, matching ignores case):
 
-`submitted_at`, `video_url`, `video_date`, `profession`, `gross_monthly_income_eur`, `net_monthly_income_eur`, `gross_income_proof_url`, `net_income_proof_url`, `approved`
+`Zeitstempel`, `Video Link`, `Veröffentlichungsdatum des Videos`, `Beruf`, `Brutto pro Monat (€)`, `Beleg-Link Brutto`, `Netto pro Monat (€)`, `Beleg-Link Netto`, `approved`
 
-Google Forms names its first column `Timestamp`/`Zeitstempel`; rename the header cells in the sheet. Renaming a header in the sheet does not change the Form.
+If you reword a question in the Form, update `SHEET_COLUMNS` in `scripts/build_site.py` too, otherwise the build fails.
 `approved` takes `YYYY-MM-DD` or `DD.MM.YYYY`. Numbers may be written `3500`, `3.500` or `3.500,50`.
 
-`video_url`, `video_date` and `profession` are required; at least one income is required; proof links are optional. Invalid approved rows (e.g. net above gross, non-YouTube video, `http://` or other non-https links; links without a scheme get `https://` added) are skipped and listed as warnings in the build log.
+Video link, video date and job title are required; at least one income is required; proof links are optional. Invalid approved rows (e.g. net above gross, non-YouTube video, `http://` or other non-https links; links without a scheme get `https://` added) are skipped and listed as warnings in the build log.
 
 ## One-time setup
 

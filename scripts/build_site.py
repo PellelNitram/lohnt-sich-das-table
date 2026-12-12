@@ -41,19 +41,20 @@ MAX_PROFESSION_LEN = 80
 MAX_URL_LEN = 500
 ALLOWED_VIDEO_HOSTS = {"youtube.com", "www.youtube.com", "m.youtube.com", "youtu.be"}
 
-# Column headers the Google Sheet must have (first row). Extra columns, such as
-# e-mail addresses collected by a Form, are ignored and never published.
-REQUIRED_COLUMNS = (
-    "submitted_at",
-    "video_url",
-    "video_date",
-    "profession",
-    "gross_monthly_income_eur",
-    "net_monthly_income_eur",
-    "gross_income_proof_url",
-    "net_income_proof_url",
-    "approved",
-)
+# Column headers of the Google Sheet (first row), mapped to the field names used here. The headers
+# are the Google Form's question titles, so rewording a question means updating this map.
+# Extra columns, such as e-mail addresses collected by a Form, are ignored and never published.
+SHEET_COLUMNS = {
+    "Zeitstempel": "submitted_at",
+    "Video Link": "video_url",
+    "Veröffentlichungsdatum des Videos": "video_date",
+    "Beruf": "profession",
+    "Brutto pro Monat (€)": "gross_monthly_income_eur",
+    "Beleg-Link Brutto": "gross_income_proof_url",
+    "Netto pro Monat (€)": "net_monthly_income_eur",
+    "Beleg-Link Netto": "net_income_proof_url",
+    "approved": "approved",
+}
 
 # schema/schema.json is the single source of truth for the public API payload.
 # It is published as /api/v<version>/schema.json and drives the field order and the agent prompt.
@@ -207,11 +208,12 @@ def parse_row(row: dict[str, str], today: date) -> Entry | None:
 
 def load_entries(csv_text: str, today: date) -> tuple[list[Entry], dict]:
     reader = csv.DictReader(io.StringIO(csv_text))
+    fields = {header.lower(): field for header, field in SHEET_COLUMNS.items()}
     headers = [h.strip().lower() for h in (reader.fieldnames or [])]
-    missing = [c for c in REQUIRED_COLUMNS if c not in headers]
+    missing = [header for header in SHEET_COLUMNS if header.lower() not in headers]
     if missing:
         raise SystemExit(f"error: sheet is missing required column(s): {', '.join(missing)}")
-    reader.fieldnames = headers
+    reader.fieldnames = [fields.get(h, h) for h in headers]
 
     entries: dict[str, Entry] = {}
     stats = {"rows": 0, "unapproved": 0, "invalid": 0, "duplicate": 0}
