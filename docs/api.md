@@ -9,6 +9,10 @@ Static files, no authentication, no rate limit. Rebuilt daily (03:00 UTC) togeth
 | `/api/v1/data.json` | All published entries (JSON) |
 | `/api/v1/schema.json` | JSON Schema of `data.json` |
 
+## License
+
+The data is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/): free to reuse, also commercially, if you attribute "Lohnt sich das als Tabelle" with a link to the site and say whether you changed the data. The license does not cover the linked videos and proof pages.
+
 ## `data.json`
 
 | Field | Type | Description |

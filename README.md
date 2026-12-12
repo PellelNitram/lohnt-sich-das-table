@@ -57,6 +57,11 @@ Google Forms names its first column `Timestamp`/`Zeitstempel`; rename the header
 
 Data version 1. Defined in [schema/schema.json](schema/schema.json), documented in [docs/api.md](docs/api.md). Endpoints: `/api/v1/data.json`, `/api/v1/schema.json`.
 
+## License
+
+- **Code**: [MIT](LICENSE).
+- **Data** served by the API and shown on the site: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Attribute it as "Lohnt sich das als Tabelle" with a link to the site. This does not cover the linked videos and proof pages.
+
 ## Layout
 
 ```
