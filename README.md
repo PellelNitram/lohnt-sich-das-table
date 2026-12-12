@@ -53,6 +53,23 @@ Google Forms names its first column `Timestamp`/`Zeitstempel`; rename the header
 3. **Pages**: Settings → Pages → Source: *GitHub Actions*.
 4. **Custom domain**: add a file named `CNAME` containing only the domain (e.g. `example.org`) to the repo root, create the DNS `CNAME` record pointing to `<user>.github.io`, then enable *Enforce HTTPS* in Pages settings. The build copies `CNAME` into `dist/`.
 
+## Analytics
+
+Set `GOATCOUNTER_URL` to switch on [GoatCounter](https://www.goatcounter.com/): page views plus the events below (`src/static/analytics.js`). Without it, no tracking script is included. A short privacy note then appears in the "Methode" popup.
+
+| Event | Meaning |
+|---|---|
+| `submit-entry`, `project-video`, `blog`, `license`, `home` | link clicks |
+| `feedback/…`, `kofi/…`, `channel/…` | link clicks, by position on the page |
+| `video/<job>`, `proof-gross/<job>`, `proof-net/<job>` | video and proof links in the table |
+| `sort/<column>`, `table-expand`, `table-collapse` | table controls |
+| `search`, `search-no-result/<term>` | counted after typing pauses; the term is cut to 40 characters |
+| `prompt-open`, `prompt-copy`, `prompt-close`, `method-open`, `method-close` | popups |
+| `api/data.json`, `api/schema.json` | clicks on the API links (direct API requests cannot be counted) |
+| `charts-seen` | the charts were scrolled into view |
+
+New links and buttons need a `data-track` attribute; a test enforces this. GoatCounter counts repeats within one visit once and ignores `localhost`.
+
 ## API
 
 Data version 1. Defined in [schema/schema.json](schema/schema.json), documented in [docs/api.md](docs/api.md). Endpoints: `/api/v1/data.json`, `/api/v1/schema.json`.

@@ -13,7 +13,7 @@ ${meta_tags}
 
 <header class="site">
   <div class="wrap nav">
-    <a class="brand" href="/">Lohnt Sich Das als Tabelle</a>
+    <a class="brand" data-track="home" href="/">Lohnt Sich Das als Tabelle</a>
     ${header_actions}
   </div>
 </header>
@@ -21,11 +21,11 @@ ${meta_tags}
 <main>
   <section class="hero">
     <div class="wrap">
-      <h1>BR's <a href="${channel_url}" target="_blank" rel="noopener">Lohnt Sich Das</a><br>als Tabelle</h1>
-      <p class="sub">Von Zuschauern gesammelte Gehaltsinformationen aus <a href="${channel_url}" target="_blank" rel="noopener">BR's Lohnt Sich Das</a> Videos als übersichtliche Tabelle mit Auswertungen, für dich und auch deinen KI-Agenten</p>
+      <h1>BR's <a data-track="channel/title" href="${channel_url}" target="_blank" rel="noopener">Lohnt Sich Das</a><br>als Tabelle</h1>
+      <p class="sub">Von Zuschauern gesammelte Gehaltsinformationen aus <a data-track="channel/intro" href="${channel_url}" target="_blank" rel="noopener">BR's Lohnt Sich Das</a> Videos als übersichtliche Tabelle mit Auswertungen, für dich und auch deinen KI-Agenten</p>
       <p class="actions">
         ${submit_button}
-        <button type="button" class="btn btn-outline" data-open-prompt aria-haspopup="dialog">Prompt für KI-Agenten kopieren</button>
+        <button type="button" class="btn btn-outline" data-open-prompt data-track="prompt-open" aria-haspopup="dialog">Prompt für KI-Agenten kopieren</button>
       </p>
     </div>
   </section>
@@ -53,7 +53,7 @@ ${rows}
       </table>
     </div>
     <p id="no-match" class="muted" hidden>Kein Beruf gefunden.</p>
-    <p><button type="button" id="expand" class="more" aria-controls="tbl" aria-expanded="false" hidden></button></p>
+    <p><button type="button" id="expand" class="more" data-track="table-expand" aria-controls="tbl" aria-expanded="false" hidden></button></p>
 
     <div id="charts" class="charts">
       <h2 class="section-title">Auswertungen</h2>
@@ -83,10 +83,10 @@ ${rows}
     <div class="wrap">
       <h2>Offene API</h2>
       <p>Alle Daten gibt es als kostenfreie API, ohne Anmeldung und ohne Rate-Limit.</p>
-      <p>Die Daten stehen unter <a href="https://creativecommons.org/licenses/by/4.0/deed.de" target="_blank" rel="noopener license">CC BY 4.0</a>: frei nutzbar mit Namensnennung „Lohnt sich das als Tabelle“ und Link auf diese Seite.</p>
+      <p>Die Daten stehen unter <a data-track="license" href="https://creativecommons.org/licenses/by/4.0/deed.de" target="_blank" rel="noopener license">CC BY 4.0</a>: frei nutzbar mit Namensnennung „Lohnt sich das als Tabelle“ und Link auf diese Seite.</p>
       <ul class="endpoints">
-        <li><a href="/api/v${schema_version}/data.json" target="_blank" rel="noopener"><code class="api">GET /api/v${schema_version}/data.json</code></a> alle Einträge als JSON</li>
-        <li><a href="/api/v${schema_version}/schema.json" target="_blank" rel="noopener"><code class="api">GET /api/v${schema_version}/schema.json</code></a> JSON Schema der Antwort</li>
+        <li><a data-track="api/data.json" href="/api/v${schema_version}/data.json" target="_blank" rel="noopener"><code class="api">GET /api/v${schema_version}/data.json</code></a> alle Einträge als JSON</li>
+        <li><a data-track="api/schema.json" href="/api/v${schema_version}/schema.json" target="_blank" rel="noopener"><code class="api">GET /api/v${schema_version}/schema.json</code></a> JSON Schema der Antwort</li>
       </ul>
     </div>
   </section>
@@ -97,7 +97,7 @@ ${rows}
     <p>Selbst berichtete Daten, keine Berufs- oder Anlageberatung.</p>
     <p>Inoffizielles Projekt, nicht mit dem Bayerischen Rundfunk verbunden.</p>
     <p class="updated">Zuletzt aktualisiert ${built_at}</p>
-    <p class="footer-nav"><button type="button" class="text-btn" data-open-method aria-haspopup="dialog">Methode</button>${footer_links}</p>
+    <p class="footer-nav"><button type="button" class="text-btn" data-open-method data-track="method-open" aria-haspopup="dialog">Methode</button>${footer_links}</p>
   </div>
 </footer>
 
@@ -106,8 +106,8 @@ ${rows}
   <p>Kopiere den Text in deinen KI-Agenten und stelle am Ende deine Frage.</p>
   <pre id="agent-prompt" tabindex="0">${agent_prompt}</pre>
   <p class="dialog-actions">
-    <button type="button" class="btn" data-copy-prompt>Text kopieren</button>
-    <button type="button" class="more" data-close>Schließen</button>
+    <button type="button" class="btn" data-copy-prompt data-track="prompt-copy">Text kopieren</button>
+    <button type="button" class="more" data-close data-track="prompt-close">Schließen</button>
     <span id="copy-status" role="status"></span>
   </p>
 </dialog>
@@ -121,7 +121,8 @@ ${rows}
     <li>Die Daten sind nicht repräsentativ und keine Berufs- oder Anlageberatung.</li>
     <li>Die Seite wird jede Nacht aktualisiert.</li>
   </ul>
-  <p class="dialog-actions"><button type="button" class="more" data-close>Schließen</button></p>
+  ${analytics_note}
+  <p class="dialog-actions"><button type="button" class="more" data-close data-track="method-close">Schließen</button></p>
 </dialog>
 
 <script src="/app.js" defer></script>

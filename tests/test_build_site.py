@@ -4,6 +4,7 @@ import re
 import sys
 import tempfile
 import unittest
+from unittest import mock
 from datetime import date, datetime, timezone
 from pathlib import Path
 
@@ -267,6 +268,31 @@ class Seo(unittest.TestCase):
             self.assertIn('og:image" content="https://example.org/og-image.png"', (out / "index.html").read_text())
 
 
+class Analytics(unittest.TestCase):
+    URLS = ("FORM_URL", "FEEDBACK_FORM_URL", "KOFI_URL", "BLOG_URL", "ABOUT_VIDEO_URL")
+
+    def render(self, **env):
+        with mock.patch.dict(os.environ, env, clear=True):
+            entries, _ = b.load_entries(sheet(line(gproof="https://example.org/p")), TODAY)
+            return b.render_index(entries, datetime.now(timezone.utc), sample=False)
+
+    def test_scripts_and_notice_only_when_configured(self):
+        off = self.render()
+        for absent in ("gc.zgo.at", "/analytics.js", "GoatCounter"):
+            self.assertNotIn(absent, off)
+        on = self.render(GOATCOUNTER_URL="https://x.goatcounter.com/count")
+        self.assertIn('data-goatcounter="https://x.goatcounter.com/count"', on)
+        self.assertLess(on.index('src="/app.js"'), on.index('src="/analytics.js"'))
+        self.assertIn("GoatCounter", on[on.index('<dialog id="method-dialog"'):])
+
+    def test_every_link_and_button_has_an_event_name(self):
+        page = self.render(**{name: "https://youtu.be/x" for name in self.URLS})
+        tags = re.findall(r"<(?:a|button) [^>]*>", page)
+        self.assertEqual([t for t in tags if not re.search(r'data-track="[^"]+"', t)], [])
+        for name in ("video/", "proof-gross/", "submit-entry", "project-video"):
+            self.assertIn(f'data-track="{name}', page)
+
+
 class Charts(unittest.TestCase):
     def test_chart_data_is_minimal_and_safe_to_embed(self):
         entries, _ = b.load_entries(sheet(line("</script><b>&x", "3000", "2000"), line("Koch", "", "1800")), TODAY)
@@ -289,7 +315,7 @@ class PageCopy(unittest.TestCase):
     def test_headline_subline_and_disclaimer(self):
         page = b.render_index([], datetime.now(timezone.utc), sample=False)
         self.assertIn('href="https://www.youtube.com/@Lohntsichdas" target="_blank" rel="noopener">Lohnt Sich Das</a><br>als Tabelle</h1>', page)
-        self.assertIn('aus <a href="https://www.youtube.com/@Lohntsichdas" target="_blank" rel="noopener">BR\'s Lohnt Sich Das</a> Videos', page)
+        self.assertIn('aus <a data-track="channel/intro" href="https://www.youtube.com/@Lohntsichdas" target="_blank" rel="noopener">BR\'s Lohnt Sich Das</a> Videos', page)
         self.assertIn("als übersichtliche Tabelle mit Auswertungen, für dich und auch deinen KI-Agenten</p>", page)
         self.assertIn("nicht mit dem Bayerischen Rundfunk verbunden", page)
 
