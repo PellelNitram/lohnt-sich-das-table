@@ -397,11 +397,11 @@ def _header_actions(about_url: str, feedback_url: str, kofi_url: str) -> str:
     esc = html.escape
     links = []
     if about_url:
-        links.append(_link(about_url, "Projekt Video").replace("<a ", '<a class="link" ', 1))
+        links.append(_link(about_url, "Projekt Video", "project-video").replace("<a ", '<a class="link" ', 1))
     if feedback_url:
-        links.append(f'<a class="nav-btn" href="{esc(feedback_url, quote=True)}" target="_blank" rel="noopener">Feedback</a>')
+        links.append(f'<a class="nav-btn" data-track="feedback/header" href="{esc(feedback_url, quote=True)}" target="_blank" rel="noopener">Feedback</a>')
     if kofi_url:
-        links.append(f'<a class="nav-btn" href="{esc(kofi_url, quote=True)}" target="_blank" rel="noopener">Kaffee spendieren</a>')
+        links.append(f'<a class="nav-btn" data-track="kofi/header" href="{esc(kofi_url, quote=True)}" target="_blank" rel="noopener">Kaffee spendieren</a>')
     if not links:
         return ""
     return '<div class="nav-actions">' + "".join(links) + "</div>"
@@ -432,27 +432,31 @@ def _footer_links(feedback_url: str, kofi_url: str, blog_url: str) -> str:
     esc = html.escape
     links = []
     if feedback_url:
-        links.append(f'<a href="{esc(feedback_url, quote=True)}" target="_blank" rel="noopener">Feedback</a>')
+        links.append(f'<a data-track="feedback/footer" href="{esc(feedback_url, quote=True)}" target="_blank" rel="noopener">Feedback</a>')
     if kofi_url:
-        links.append(f'<a href="{esc(kofi_url, quote=True)}" target="_blank" rel="noopener">Kaffee spendieren</a>')
+        links.append(f'<a data-track="kofi/footer" href="{esc(kofi_url, quote=True)}" target="_blank" rel="noopener">Kaffee spendieren</a>')
     if blog_url:
-        links.append(f'<a href="{esc(with_utm(blog_url, "footer"), quote=True)}" target="_blank" rel="noopener">{BLOG_LABEL}</a>')
+        links.append(f'<a data-track="blog" href="{esc(with_utm(blog_url, "footer"), quote=True)}" target="_blank" rel="noopener">{BLOG_LABEL}</a>')
     return "".join(f" · {link}" for link in links)
 
 
-def _link(url: str, label: str) -> str:
-    return f'<a href="{html.escape(url, quote=True)}" rel="noopener nofollow ugc" target="_blank">{label}</a>'
+def _link(url: str, label: str, track: str) -> str:
+    """External link; `track` is the name of the click event in analytics.js."""
+    return (
+        f'<a href="{html.escape(url, quote=True)}" data-track="{html.escape(track, quote=True)}"'
+        f' rel="noopener nofollow ugc" target="_blank">{label}</a>'
+    )
 
 
 def _play_link(url: str, profession: str) -> str:
     """Small play symbol behind a job title. Drawn as SVG: the ▶ character turns into an emoji on some phones."""
     icon = '<svg viewBox="0 0 20 14" width="20" height="14" aria-hidden="true"><rect width="20" height="14" rx="3"/><path d="M8 4l5 3-5 3z"/></svg>'
     label = html.escape(f"Video ansehen: {profession}", quote=True)
-    return _link(url, icon).replace("<a ", f'<a class="play" aria-label="{label}" title="Video ansehen" ', 1)
+    return _link(url, icon, f"video/{profession}").replace("<a ", f'<a class="play" aria-label="{label}" title="Video ansehen" ', 1)
 
 
-def _income_cell(value: float | int | None, proof_url: str | None) -> str:
-    proof = f' <small>{_link(proof_url, "Beleg")}</small>' if proof_url else ""
+def _income_cell(value: float | int | None, proof_url: str | None, track: str) -> str:
+    proof = f' <small>{_link(proof_url, "Beleg", track)}</small>' if proof_url else ""
     return f'<td class="num">{fmt_eur(value)}{proof}</td>'
 
 
@@ -471,8 +475,8 @@ def render_rows(entries: list[Entry]) -> str:
             f' data-date="{e.video_date.isoformat()}">'
             f'<td class="beruf">{esc(e.profession).replace("/", "/<wbr>")}&nbsp;{_play_link(e.video_url, e.profession)}'
             f'<small class="row-meta">Video vom {fmt_date(e.video_date)}</small></td>'
-            f"{_income_cell(e.gross_monthly_income_eur, e.gross_income_proof_url)}"
-            f"{_income_cell(e.net_monthly_income_eur, e.net_income_proof_url)}"
+            f"{_income_cell(e.gross_monthly_income_eur, e.gross_income_proof_url, f'proof-gross/{e.profession}')}"
+            f"{_income_cell(e.net_monthly_income_eur, e.net_income_proof_url, f'proof-net/{e.profession}')}"
             f'<td class="num col-date">{fmt_date(e.video_date)}</td></tr>'
         )
     return "\n".join(rows)
@@ -496,12 +500,19 @@ def render_index(entries: list[Entry], now: datetime, *, sample: bool) -> str:
     gc_url = _https_or_empty(os.environ.get("GOATCOUNTER_URL", ""))
 
     submit_button = (
-        f'<a class="btn" href="{esc(form_url, quote=True)}" target="_blank" rel="noopener">Eintrag einreichen</a>'
+        f'<a class="btn" data-track="submit-entry" href="{esc(form_url, quote=True)}" target="_blank" rel="noopener">Eintrag einreichen</a>'
         if form_url
         else ""
     )
     goatcounter = (
-        f'<script data-goatcounter="{esc(gc_url, quote=True)}" async src="//gc.zgo.at/count.js"></script>'
+        f'<script data-goatcounter="{esc(gc_url, quote=True)}" async src="//gc.zgo.at/count.js"></script>\n'
+        '<script src="/analytics.js" defer></script>'
+        if gc_url
+        else ""
+    )
+    analytics_note = (
+        "<p>Diese Seite zählt Aufrufe und Klicks mit GoatCounter, ohne Cookies. Suchbegriffe ohne Treffer "
+        "werden mitgespeichert (höchstens 40 Zeichen), gib deshalb keine persönlichen Daten in die Suche ein.</p>"
         if gc_url
         else ""
     )
@@ -521,6 +532,7 @@ def render_index(entries: list[Entry], now: datetime, *, sample: bool) -> str:
         built_at=now.strftime("%d.%m.%Y"),
         submit_button=submit_button,
         goatcounter=goatcounter,
+        analytics_note=analytics_note,
         sample_banner=sample_banner,
         schema_version=SCHEMA_VERSION,
         meta_tags=render_meta_tags(site_url()),
