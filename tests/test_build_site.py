@@ -14,7 +14,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import build_site as b  # noqa: E402
 
 TODAY = date(2026, 11, 23)
-HEADER = ",".join(b.REQUIRED_COLUMNS)
+HEADER = ",".join(b.SHEET_COLUMNS)
 
 
 def sheet(*rows: str) -> str:
@@ -23,8 +23,8 @@ def sheet(*rows: str) -> str:
 
 def line(profession="Koch", gross="3000", net="2000", approved="2026-02-01", video="https://youtu.be/abc",
          video_date="2026-01-15", gproof="", nproof="", submitted="2026-01-01"):
-    """One sheet row in REQUIRED_COLUMNS order."""
-    return ",".join([submitted, video, video_date, profession, gross, net, gproof, nproof, approved])
+    """One sheet row in SHEET_COLUMNS order."""
+    return ",".join([submitted, video, video_date, profession, gross, gproof, net, nproof, approved])
 
 
 class ApprovalGate(unittest.TestCase):
