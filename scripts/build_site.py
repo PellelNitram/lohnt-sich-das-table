@@ -513,7 +513,7 @@ def render_index(entries: list[Entry], now: datetime, *, sample: bool) -> str:
         else ""
     )
     analytics_note = (
-        "<p>Diese Seite zählt Aufrufe und Klicks mit GoatCounter, ohne Cookies. Suchbegriffe ohne Treffer "
+        "<p>Diese Seite zählt Aufrufe und Klicks mit GoatCounter, ohne Cookies. Suchbegriffe "
         "werden mitgespeichert (höchstens 40 Zeichen), gib deshalb keine persönlichen Daten in die Suche ein.</p>"
         if gc_url
         else ""
