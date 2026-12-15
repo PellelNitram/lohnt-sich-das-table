@@ -27,7 +27,7 @@
   document.addEventListener("click", onClick);
   document.addEventListener("auxclick", onClick);
 
-  // Search is counted once typing pauses; the term is only sent when nothing matched.
+  // Search is counted once typing pauses; the term is sent as well, cut to 40 characters.
   const search = document.getElementById("search");
   const noMatch = document.getElementById("no-match");
   if (search && noMatch) {
@@ -37,8 +37,8 @@
       timer = setTimeout(() => {
         const term = search.value.toLowerCase().trim();
         if (!term) return;
-        track("search");
-        if (!noMatch.hidden) track(`search-no-result/${term.slice(0, MAX_TERM_LENGTH)}`);
+        const shortTerm = term.slice(0, MAX_TERM_LENGTH);
+        track(noMatch.hidden ? `search/${shortTerm}` : `search-no-result/${shortTerm}`);
       }, SEARCH_PAUSE_MS);
     });
   }

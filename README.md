@@ -63,7 +63,7 @@ Set `GOATCOUNTER_URL` to switch on [GoatCounter](https://www.goatcounter.com/): 
 | `feedback/…`, `kofi/…`, `channel/…` | link clicks, by position on the page |
 | `video/<job>`, `proof-gross/<job>`, `proof-net/<job>` | video and proof links in the table |
 | `sort/<column>`, `table-expand`, `table-collapse` | table controls |
-| `search`, `search-no-result/<term>` | counted after typing pauses; the term is cut to 40 characters |
+| `search/<term>`, `search-no-result/<term>` | searches with and without hits, counted after typing pauses; the term is cut to 40 characters |
 | `prompt-open`, `prompt-copy`, `prompt-close`, `method-open`, `method-close` | popups |
 | `api/data.json`, `api/schema.json` | clicks on the API links (direct API requests cannot be counted) |
 | `charts-seen` | the charts were scrolled into view |
