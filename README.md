@@ -22,7 +22,7 @@ make serve    # build from data/sample.csv (fake data) and serve on http://local
 make test
 ```
 
-To build from the real sheet locally, put `SHEET_CSV_URL=...` (and optionally `FORM_URL`, `FEEDBACK_FORM_URL`, `KOFI_URL`, `BLOG_URL`, `ABOUT_VIDEO_URL`, `GOATCOUNTER_URL`, `SITE_URL`) in a git-ignored `.env` and run `make serve-live`. The script reads `.env` itself, so no quoting is needed; real environment variables take precedence.
+To build from the real sheet locally, put `SHEET_CSV_URL=...` (and optionally `FORM_URL`, `FEEDBACK_FORM_URL`, `KOFI_URL`, `BLOG_URL`, `ABOUT_VIDEO_URL`, `GOATCOUNTER_URL`, `IMPRESSUM_EMAIL`, `IMPRESSUM_ADDRESS`, `SITE_URL`) in a git-ignored `.env` and run `make serve-live`. The script reads `.env` itself, so no quoting is needed; real environment variables take precedence.
 
 **Local and CI run the same commands.** The workflow runs `make test` and `make build-live`, nothing else. Locally, the same commands read `.env` instead of GitHub's secrets. If CI breaks, reproduce it with `make test && make build-live`.
 
@@ -49,22 +49,24 @@ Video link, video date and job title are required; at least one income is requir
      - `BLOG_URL`: "Gebaut von Martin Lellep" link in the footer (set to the site root, e.g. `https://lellep.xyz/`) (with UTM tags)
      - `ABOUT_VIDEO_URL`: YouTube link shown as "Projekt Video" in the top bar
      - `GOATCOUNTER_URL`: visitor counter, e.g. `https://<name>.goatcounter.com/count`
+     - `IMPRESSUM_EMAIL`: contact address in the Impressum popup (kept out of git on purpose; without it the popup has no contact and the build warns)
+     - `IMPRESSUM_ADDRESS`: postal address in the Impressum popup; defaults to "Anschrift folgt später"
      - `SITE_URL`: absolute site URL for the sitemap and Open Graph tags; defaults to the domain in `CNAME`
 3. **Pages**: Settings → Pages → Source: *GitHub Actions*.
 4. **Custom domain**: add a file named `CNAME` containing only the domain (e.g. `example.org`) to the repo root, create the DNS `CNAME` record pointing to `<user>.github.io`, then enable *Enforce HTTPS* in Pages settings. The build copies `CNAME` into `dist/`.
 
 ## Analytics
 
-Set `GOATCOUNTER_URL` to switch on [GoatCounter](https://www.goatcounter.com/): page views plus the events below (`src/static/analytics.js`). Without it, no tracking script is included. A short privacy note then appears in the "Methode" popup.
+Set `GOATCOUNTER_URL` to switch on [GoatCounter](https://www.goatcounter.com/): page views plus the events below (`src/static/analytics.js`). Without it, no tracking script is included. The "Datenschutz" popup then describes it.
 
 | Event | Meaning |
 |---|---|
-| `submit-entry`, `project-video`, `blog`, `license`, `home` | link clicks |
+| `submit-entry`, `project-video`, `blog`, `license`, `home`, `impressum-mail` | link clicks |
 | `feedback/…`, `kofi/…`, `channel/…` | link clicks, by position on the page |
 | `video/<job>`, `proof-gross/<job>`, `proof-net/<job>` | video and proof links in the table |
 | `sort/<column>`, `table-expand`, `table-collapse` | table controls |
 | `search/<term>`, `search-no-result/<term>` | searches with and without hits, counted after typing pauses; the term is cut to 40 characters |
-| `prompt-open`, `prompt-copy`, `prompt-close`, `method-open`, `method-close` | popups |
+| `prompt-open`, `prompt-copy`, `prompt-close`, `method-open`, `method-close`, `impressum-open`, `impressum-close`, `privacy-open`, `privacy-close` | popups |
 | `api/data.json`, `api/schema.json` | clicks on the API links (direct API requests cannot be counted) |
 | `charts-seen` | the charts were scrolled into view |
 

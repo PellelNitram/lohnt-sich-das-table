@@ -355,9 +355,22 @@ ENV_VARS = (
     "ABOUT_VIDEO_URL",
     "KOFI_URL",
     "GOATCOUNTER_URL",
+    "IMPRESSUM_ADDRESS",
+    "IMPRESSUM_EMAIL",
 )
 
 BLOG_LABEL = "Gebaut von Martin Lellep"  # static text, used in the footer
+OPERATOR_NAME = "Martin Lellep"
+ADDRESS_PLACEHOLDER = "Anschrift folgt später"
+
+
+def _operator_contact(email: str) -> str:
+    """Impressum contact line; the address comes from the environment, never from git."""
+    esc = html.escape
+    if not email:
+        print("warning: IMPRESSUM_EMAIL is not set, the Impressum has no contact", file=sys.stderr)
+        return ""
+    return f'<p><strong>Kontakt:</strong> <a data-track="impressum-mail" href="mailto:{esc(email, quote=True)}">{esc(email)}</a></p>'
 
 UTM_SOURCE = "lohntsichdas"
 UTM_MEDIUM = "referral"
@@ -513,8 +526,10 @@ def render_index(entries: list[Entry], now: datetime, *, sample: bool) -> str:
         else ""
     )
     analytics_note = (
-        "<p>Diese Seite zählt Aufrufe und Klicks mit GoatCounter, ohne Cookies. Suchbegriffe "
-        "werden mitgespeichert (höchstens 40 Zeichen), gib deshalb keine persönlichen Daten in die Suche ein.</p>"
+        "<p><strong>Reichweitenmessung.</strong> Diese Seite zählt Aufrufe, Klicks und Suchbegriffe mit GoatCounter, "
+        "ohne Cookies und ohne Profile einzelner Besucher. Suchbegriffe werden mitgespeichert "
+        "(höchstens 40 Zeichen), gib deshalb keine persönlichen Daten in die Suche ein. "
+        "Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (Interesse, die Nutzung der Seite zu verstehen).</p>"
         if gc_url
         else ""
     )
@@ -535,6 +550,9 @@ def render_index(entries: list[Entry], now: datetime, *, sample: bool) -> str:
         submit_button=submit_button,
         goatcounter=goatcounter,
         analytics_note=analytics_note,
+        operator_name=esc(OPERATOR_NAME),
+        operator_address=esc(os.environ.get("IMPRESSUM_ADDRESS", "").strip() or ADDRESS_PLACEHOLDER),
+        operator_contact=_operator_contact(os.environ.get("IMPRESSUM_EMAIL", "").strip()),
         sample_banner=sample_banner,
         schema_version=SCHEMA_VERSION,
         meta_tags=render_meta_tags(site_url()),

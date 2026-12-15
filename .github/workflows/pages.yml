@@ -36,6 +36,8 @@ jobs:
           ABOUT_VIDEO_URL: ${{ vars.ABOUT_VIDEO_URL }}
           SITE_URL: ${{ vars.SITE_URL }}
           GOATCOUNTER_URL: ${{ vars.GOATCOUNTER_URL }}
+          IMPRESSUM_ADDRESS: ${{ vars.IMPRESSUM_ADDRESS }}
+          IMPRESSUM_EMAIL: ${{ vars.IMPRESSUM_EMAIL }}
         run: make build-live
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

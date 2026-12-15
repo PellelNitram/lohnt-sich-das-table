@@ -1,5 +1,5 @@
 // Progressive enhancement: the table is fully server-rendered (all rows visible without JS).
-// This adds sorting, search, the collapsed view and the two popup windows (agent prompt, method).
+// This adds sorting, search, the collapsed view and the popup windows (agent prompt, method, impressum, privacy).
 (() => {
   const COLLAPSED_ROWS = 6;
   const expand = document.getElementById("expand");
@@ -89,9 +89,11 @@
 })();
 
 (() => {
-  const method = document.getElementById("method-dialog");
-  const open = document.querySelector("[data-open-method]");
-  if (method && open) open.addEventListener("click", () => method.showModal());
+  // Footer buttons open the popup named in data-open.
+  document.querySelectorAll("[data-open]").forEach(button => {
+    const target = document.getElementById(button.dataset.open);
+    if (target) button.addEventListener("click", () => target.showModal());
+  });
 
   // Every popup closes via its button, Esc (built in) or a click on the backdrop.
   document.querySelectorAll("dialog").forEach(dialog => {

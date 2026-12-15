@@ -97,7 +97,7 @@ ${rows}
     <p>Selbst berichtete Daten, keine Berufs- oder Anlageberatung.</p>
     <p>Inoffizielles Projekt, nicht mit dem Bayerischen Rundfunk verbunden.</p>
     <p class="updated">Zuletzt aktualisiert ${built_at}</p>
-    <p class="footer-nav"><button type="button" class="text-btn" data-open-method data-track="method-open" aria-haspopup="dialog">Methode</button>${footer_links}</p>
+    <p class="footer-nav"><button type="button" class="text-btn" data-open="method-dialog" data-track="method-open" aria-haspopup="dialog">Methode</button>${footer_links} · <button type="button" class="text-btn" data-open="impressum-dialog" data-track="impressum-open" aria-haspopup="dialog">Impressum</button> · <button type="button" class="text-btn" data-open="privacy-dialog" data-track="privacy-open" aria-haspopup="dialog">Datenschutz</button></p>
   </div>
 </footer>
 
@@ -121,8 +121,25 @@ ${rows}
     <li>Die Daten sind nicht repräsentativ und keine Berufs- oder Anlageberatung.</li>
     <li>Die Seite wird jede Nacht aktualisiert.</li>
   </ul>
-  ${analytics_note}
   <p class="dialog-actions"><button type="button" class="more" data-close data-track="method-close">Schließen</button></p>
+</dialog>
+
+<dialog id="impressum-dialog" aria-labelledby="impressum-title">
+  <h2 id="impressum-title">Impressum</h2>
+  <p><strong>Angaben gemäß § 5 DDG</strong><br>${operator_name}<br>${operator_address}</p>
+  ${operator_contact}
+  <p class="dialog-actions"><button type="button" class="more" data-close data-track="impressum-close">Schließen</button></p>
+</dialog>
+
+<dialog id="privacy-dialog" aria-labelledby="privacy-title">
+  <h2 id="privacy-title">Datenschutz</h2>
+  <p><strong>Verantwortlich:</strong> ${operator_name}, Anschrift siehe Impressum.</p>
+  <p><strong>Hosting.</strong> Die Seite liegt auf GitHub Pages (GitHub Inc., USA). Beim Abruf verarbeitet der Anbieter technisch notwendige Daten wie die IP-Adresse in Server-Logs. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (sicherer und stabiler Betrieb der Seite).</p>
+  ${analytics_note}
+  <p><strong>Cookies.</strong> Diese Seite setzt keine Cookies und bindet keine Schriftarten oder Skripte von Dritten ein, außer dem oben genannten Zähler.</p>
+  <p><strong>Externe Links.</strong> Links zu Formularen, YouTube, Ko-fi und zum Blog führen auf fremde Seiten. Erst beim Klick werden dort Daten verarbeitet, es gelten die Datenschutzhinweise der jeweiligen Anbieter. Einträge reichst du über ein externes Formular ein; veröffentlicht werden nur Beruf, Einkommen, Datum und Links, keine Angaben zu dir.</p>
+  <p><strong>Deine Rechte.</strong> Du kannst Auskunft, Berichtigung, Löschung und Einschränkung der Verarbeitung verlangen, der Verarbeitung widersprechen und dich bei einer Datenschutz-Aufsichtsbehörde beschweren. Schreib dafür an die Adresse im Impressum.</p>
+  <p class="dialog-actions"><button type="button" class="more" data-close data-track="privacy-close">Schließen</button></p>
 </dialog>
 
 <script src="/app.js" defer></script>
