@@ -550,6 +550,7 @@ def render_index(entries: list[Entry], now: datetime, *, sample: bool) -> str:
         submit_button=submit_button,
         goatcounter=goatcounter,
         analytics_note=analytics_note,
+        counter_exception=", außer dem Zähler von GoatCounter (siehe Reichweitenmessung)" if gc_url else "",
         operator_name=esc(OPERATOR_NAME),
         operator_address=esc(os.environ.get("IMPRESSUM_ADDRESS", "").strip() or ADDRESS_PLACEHOLDER),
         operator_contact=_operator_contact(os.environ.get("IMPRESSUM_EMAIL", "").strip()),

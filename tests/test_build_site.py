@@ -284,6 +284,8 @@ class Analytics(unittest.TestCase):
         self.assertIn('data-goatcounter="https://x.goatcounter.com/count"', on)
         self.assertLess(on.index('src="/app.js"'), on.index('src="/analytics.js"'))
         self.assertIn("GoatCounter", on[on.index('<dialog id="privacy-dialog"'):])
+        self.assertIn("außer dem Zähler von GoatCounter", on)
+        self.assertNotIn("außer dem Zähler", off)
 
     def test_every_link_and_button_has_an_event_name(self):
         page = self.render(**{name: "https://youtu.be/x" for name in self.URLS})
