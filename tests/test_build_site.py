@@ -283,7 +283,9 @@ class Analytics(unittest.TestCase):
         on = self.render(GOATCOUNTER_URL="https://x.goatcounter.com/count")
         self.assertIn('data-goatcounter="https://x.goatcounter.com/count"', on)
         self.assertLess(on.index('src="/app.js"'), on.index('src="/analytics.js"'))
-        self.assertIn("GoatCounter", on[on.index('<dialog id="method-dialog"'):])
+        self.assertIn("GoatCounter", on[on.index('<dialog id="privacy-dialog"'):])
+        self.assertIn("außer dem Zähler von GoatCounter", on)
+        self.assertNotIn("außer dem Zähler", off)
 
     def test_every_link_and_button_has_an_event_name(self):
         page = self.render(**{name: "https://youtu.be/x" for name in self.URLS})
@@ -330,10 +332,33 @@ class PageCopy(unittest.TestCase):
     def test_method_is_a_footer_popup_with_five_points(self):
         page = b.render_index([], datetime.now(timezone.utc), sample=False)
         self.assertNotIn('id="methode"', page)
-        self.assertIn("data-open-method", page[page.index("<footer"):page.index("</footer>")])
+        self.assertIn('data-open="method-dialog"', page[page.index("<footer"):page.index("</footer>")])
         start = page.index('<dialog id="method-dialog"')
         dialog = page[start:page.index("</dialog>", start)]
         self.assertEqual(dialog.count("<li>"), 5)
+
+    def test_impressum_and_privacy_are_footer_popups(self):
+        old = {k: os.environ.pop(k, None) for k in ("IMPRESSUM_EMAIL", "IMPRESSUM_ADDRESS")}
+        try:
+            bare = b.render_index([], datetime.now(timezone.utc), sample=False)
+            os.environ["IMPRESSUM_EMAIL"] = "me@example.org"
+            os.environ["IMPRESSUM_ADDRESS"] = "Musterweg 1<br>12345 Ort"
+            full = b.render_index([], datetime.now(timezone.utc), sample=False)
+        finally:
+            for k, v in old.items():
+                if v is not None:
+                    os.environ[k] = v
+                else:
+                    os.environ.pop(k, None)
+        footer = full[full.index("<footer"):full.index("</footer>")]
+        for dialog_id in ("impressum-dialog", "privacy-dialog"):
+            self.assertIn(f'data-open="{dialog_id}"', footer)
+            self.assertIn(f'<dialog id="{dialog_id}"', full)
+        self.assertIn("Martin Lellep", full)
+        self.assertIn("Anschrift folgt später", bare)
+        self.assertNotIn("mailto:", bare)
+        self.assertIn('href="mailto:me@example.org"', full)
+        self.assertIn("Musterweg 1&lt;br&gt;12345 Ort", full)  # escaped, never raw HTML
 
     def test_every_link_leaving_the_page_opens_a_new_tab(self):
         env = dict(os.environ)
